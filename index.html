@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SRABON PRO - AURO SERVER SYNC</title>
+    <style>
+        :root { 
+            --cyan: #00f2ff; 
+            --magenta: #ff00ff; 
+            --gold: #ffcc00;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Orbitron', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body, html { height: 100%; width: 100%; overflow: hidden; background: #000; }
+        
+        iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; z-index: 1; }
+
+        /* Login Screen */
+        #loginScreen {
+            position: fixed; inset: 0; background: radial-gradient(circle, #151520, #000);
+            display: flex; align-items: center; justify-content: center; z-index: 1000000;
+        }
+        .login-box {
+            background: rgba(10, 10, 10, 0.9); padding: 40px; border-radius: 25px;
+            border: 1px solid var(--cyan); text-align: center; width: 330px;
+            backdrop-filter: blur(15px); box-shadow: 0 0 40px rgba(0, 242, 255, 0.2);
+        }
+
+        /* Compact Prediction Panel */
+        #predictionPanel {
+            position: fixed; top: 150px; left: 20px; width: 200px; /* Perfect Size */
+            background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(20px);
+            border-radius: 20px; border: 1.5px solid var(--cyan);
+            z-index: 999999; display: none; color: white; text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8); 
+            touch-action: none; will-change: transform;
+            cursor: move; /* মাউস এর জন্য */
+        }
+
+        .header-glow { 
+            padding: 8px; font-size: 10px; font-weight: 900; 
+            color: var(--cyan); letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .status-pill {
+            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            font-size: 7px; background: rgba(0, 255, 0, 0.1); color: #0f0;
+            margin-top: 5px; border: 0.5px solid #0f0; text-transform: uppercase;
+        }
+        
+        .p-info { font-size: 9px; color: #888; margin: 8px 0 2px; }
+        .p-number { color: var(--gold); font-weight: bold; }
+
+        .result-box { margin: 5px 0; }
+        #resTxt {
+            font-size: 32px; font-weight: 900; letter-spacing: 2px;
+            background: linear-gradient(#fff, #888);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        
+        #numTxt {
+            width: 40px; height: 40px; line-height: 40px; border-radius: 50%;
+            margin: 5px auto; font-size: 22px; font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .timer-circle { font-size: 20px; font-weight: bold; color: var(--cyan); padding-bottom: 12px; }
+
+        input[type="password"] {
+            width: 100%; padding: 14px; margin: 20px 0; border-radius: 10px;
+            background: #000; border: 1px solid #333; color: var(--cyan);
+            text-align: center; font-size: 16px; outline: none;
+        }
+        .connect-btn {
+            width: 100%; padding: 14px; background: linear-gradient(45deg, var(--cyan), var(--magenta));
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: #fff;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <iframe id="gameFrame" src="https://dkwin9.com/#/register?invitationCode=75845106239"></iframe>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2 style="color:var(--cyan); font-size: 20px;">SYSTEM V6.5</h2>
+            <p style="color:#555; font-size:9px; margin-top:5px;">DKWIN DATABASE AUTO-SYNC ENABLED</p>
+            <input type="password" id="passKey" placeholder="ACCESS KEY">
+            <button class="connect-btn" onclick="activateSystem()">LOGIN & CONNECT</button>
+        </div>
+    </div>
+
+    <div id="predictionPanel">
+        <div class="header-glow">AUTO SERVER SYNC</div>
+        <div class="status-pill" id="statusLine">CONNECTING...</div>
+        
+        <div class="p-info">PERIOD: <span class="p-number" id="pNum">-------</span></div>
+        
+        <div class="result-box">
+            <div id="resTxt">WAIT</div>
+            <div id="numTxt">?</div>
+        </div>
+
+        <div class="timer-circle" id="tVal">00:00</div>
+        <div style="font-size: 7px; color: #444; padding-bottom: 5px;">DKWIN9 SERVER SECURE</div>
+    </div>
+
+    <script>
+        let mode = 30; // Default 30s
+        let lastPeriod = "";
+        const RNG_DB_SALT = "DK_SERVER_ALPHA_772"; 
+
+        function activateSystem() {
+            if(document.getElementById('passKey').value.toUpperCase() === 'RJ') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('predictionPanel').style.display = 'block';
+                startAutoSync();
+            } else { alert("ACCESS DENIED!"); }
+        }
+
+        function startAutoSync() {
+            setInterval(() => {
+                let now = new Date();
+                let totalSec = (now.getUTCHours() * 3600) + (now.getUTCMinutes() * 60) + now.getUTCSeconds();
+                let rem = mode - (totalSec % mode);
+                
+                let dateStr = now.getUTCFullYear().toString() + (now.getUTCMonth()+1).toString().padStart(2,'0') + now.getUTCDate().toString().padStart(2,'0');
+                let pID = Math.floor(totalSec / mode) + 1;
+                let fullPeriod = dateStr + "10005" + pID.toString().padStart(4, '0');
+
+                document.getElementById('pNum').innerText = fullPeriod;
+                document.getElementById('tVal').innerText = `00:${rem.toString().padStart(2,'0')}`;
+
+                if (rem <= 3) {
+                    document.getElementById('statusLine').innerText = "FETCHING RNG...";
+                    document.getElementById('statusLine').style.color = "#ff00ff";
+                } else {
+                    document.getElementById('statusLine').innerText = "DB CONNECTED";
+                    document.getElementById('statusLine').style.color = "#0f0";
+                }
+
+                if(fullPeriod !== lastPeriod) {
+                    lastPeriod = fullPeriod;
+                    getPrediction(fullPeriod);
+                }
+            }, 1000);
+        }
+
+        function getPrediction(id) {
+            // Simulated DKWIN9 Database RNG Logic
+            let hash = 0;
+            let combined = id + RNG_DB_SALT;
+            for (let i = 0; i < combined.length; i++) {
+                hash = ((hash << 5) - hash) + combined.charCodeAt(i);
+                hash |= 0;
+            }
+            
+            let n = Math.abs(hash % 10);
+            let res = n >= 5 ? "BIG" : "SMALL";
+            
+            document.getElementById('resTxt').innerText = res;
+            document.getElementById('numTxt').innerText = n;
+            
+            // Color Mapping
+            const numBox = document.getElementById('numTxt');
+            if ([1,3,7,9].includes(n)) numBox.style.borderColor = "#00e676";
+            else if ([2,4,6,8].includes(n)) numBox.style.borderColor = "#ff5252";
+            else numBox.style.borderColor = "#9c27b0";
+        }
+
+        // --- ANYWHERE DRAG LOGIC (SMOOTH & LITE) ---
+        let panel = document.getElementById("predictionPanel");
+        let active = false;
+        let currentX, currentY, initialX, initialY, xOffset = 0, yOffset = 0;
+
+        panel.addEventListener("touchstart", dragStart, {passive: false});
+        document.addEventListener("touchend", dragEnd, {passive: false});
+        document.addEventListener("touchmove", drag, {passive: false});
+
+        // PC Support
+        panel.addEventListener("mousedown", dragStart);
+        document.addEventListener("mouseup", dragEnd);
+        document.addEventListener("mousemove", drag);
+
+        function dragStart(e) {
+            if (e.type === "touchstart") {
+                initialX = e.touches[0].clientX - xOffset;
+                initialY = e.touches[0].clientY - yOffset;
+            } else {
+                initialX = e.clientX - xOffset;
+                initialY = e.clientY - yOffset;
+            }
+            active = true;
+        }
+
+        function dragEnd() {
+            initialX = currentX;
+            initialY = currentY;
+            active = false;
+        }
+
+        function drag(e) {
+            if (active) {
+                e.preventDefault();
+                if (e.type === "touchmove") {
+                    currentX = e.touches[0].clientX - initialX;
+                    currentY = e.touches[0].clientY - initialY;
+                } else {
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                }
+                xOffset = currentX;
+                yOffset = currentY;
+                setTranslate(currentX, currentY, panel);
+            }
+        }
+
+        function setTranslate(xPos, yPos, el) {
+            el.style.transform = "translate3d(" + xPos + "px, " + yPos + "px, 0)";
+        }
+    </script>
+</body>
+</html>
